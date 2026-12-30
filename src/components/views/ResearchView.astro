@@ -1,0 +1,265 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import { Icon } from "astro-icon/components";
+import {
+	BROWSER_UTILITIES,
+	CORE_SYSTEMS,
+	type Lang,
+	localizePath,
+	OPEN_SOURCE_PRS,
+	PUBLICATIONS,
+	UI,
+} from "@/data/site";
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = UI[lang];
+const prPostUrl = localizePath("/posts/oss-prs-docling-and-deerflow/", lang);
+---
+
+<BaseLayout lang={lang} title={t.researchPageTitle} description={t.researchSubtitle}>
+	<div class="mx-auto max-w-5xl px-5 py-12 sm:px-6" data-pagefind-body>
+		<header class="border-b border-[var(--border)] pb-8">
+			<p class="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
+				Research · Contributions · Systems
+			</p>
+			<h1 class="mt-2 font-serif text-3xl font-bold tracking-tight text-[var(--text)] sm:text-4xl">
+				{t.researchPageTitle}
+			</h1>
+			<p class="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+				{t.researchSubtitle}
+			</p>
+		</header>
+
+		<!-- Publications -->
+		<section class="mt-12">
+			<h2 class="font-serif text-2xl font-bold text-[var(--text)]">
+				{t.pubHeading}
+			</h2>
+
+			<div class="mt-5 space-y-6">
+				{
+					PUBLICATIONS.map((pub) => {
+						const pubPostUrl = localizePath(`/posts/${pub.blogSlug}/`, lang);
+						return (
+							<article class="card-editorial relative overflow-hidden p-6 sm:p-7">
+								<div class="absolute inset-y-0 left-0 w-1.5 bg-[var(--accent)]"></div>
+
+								<div class="flex flex-wrap items-center gap-2">
+									<span class="rounded-md bg-[var(--accent)] px-2.5 py-0.5 font-mono text-xs font-bold text-[#FAF7F2]">
+										{pub.venue}
+									</span>
+									<span class="rounded-md bg-[var(--surface-subtle)] px-2.5 py-0.5 font-mono text-xs text-[var(--text-secondary)]">
+										{pub.roleNote[lang]}
+									</span>
+									<span class="font-mono text-xs text-[var(--text-muted)]">
+										{pub.codeStatus[lang]}
+									</span>
+								</div>
+
+								<h3 class="mt-3 font-serif text-xl font-bold text-[var(--text)] sm:text-2xl">
+									{pub.title}
+								</h3>
+
+								<p class="mt-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+									{pub.tldr[lang]}
+								</p>
+
+								<div class="mt-5 grid gap-3 sm:grid-cols-3">
+									{pub.metrics.map((m) => (
+										<div class="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)]/75 px-4 py-3">
+											<div class="font-mono text-base font-bold text-[var(--accent)]">
+												{m.value}
+											</div>
+											<div class="mt-0.5 text-xs text-[var(--text-muted)]">
+												{m.label[lang]}
+											</div>
+										</div>
+									))}
+								</div>
+
+								<div class="mt-5 flex flex-wrap items-center gap-2.5">
+									<a
+										href={pub.openReviewUrl}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 font-mono text-xs font-semibold text-[#FAF7F2] transition hover:bg-[var(--accent-hover)]"
+									>
+										<span>OpenReview #3484 ↗</span>
+									</a>
+									<a
+										href={pubPostUrl}
+										class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2 text-xs font-semibold text-[var(--text)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+									>
+										<span>{t.pubDeepDiveBtn}</span>
+									</a>
+									<button
+										type="button"
+										data-copy-text={pub.bibtex}
+										data-copied-label={t.copiedBibtex}
+										class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 py-2 font-mono text-xs font-medium text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+									>
+										<Icon name="material-symbols:content-copy-outline-rounded" class="h-3.5 w-3.5" />
+										<span data-copy-label>{t.copyBibtex}</span>
+									</button>
+								</div>
+
+								<pre class="mt-5 overflow-x-auto rounded-xl border border-[var(--border)] bg-[#1C1917] p-4 font-mono text-xs leading-relaxed text-[#E7E0D5]"><code>{pub.bibtex}</code></pre>
+							</article>
+						);
+					})
+				}
+			</div>
+		</section>
+
+		<!-- Upstream Open-Source PRs -->
+		<section class="mt-14">
+			<div class="flex flex-wrap items-end justify-between gap-3">
+				<h2 class="font-serif text-2xl font-bold text-[var(--text)]">
+					{t.prHeading}
+				</h2>
+				<a
+					href={prPostUrl}
+					class="font-mono text-xs font-semibold text-[var(--accent)] hover:underline"
+				>
+					{t.prNoteLink}
+				</a>
+			</div>
+
+			<div class="mt-5 grid gap-5 md:grid-cols-2">
+				{
+					OPEN_SOURCE_PRS.map((pr) => (
+						<article class="card-editorial card-editorial-hover flex flex-col justify-between p-6">
+							<div>
+								<div class="flex flex-wrap items-center justify-between gap-2">
+									<div class="flex items-center gap-2">
+										<span
+											class:list={[
+												"rounded-md px-2.5 py-0.5 font-mono text-[11px] font-bold",
+												pr.status === "MERGED"
+													? "bg-[var(--accent)] text-[#FAF7F2]"
+													: "bg-[var(--ochre-soft)] text-[var(--ochre)]",
+											]}
+										>
+											{pr.status}
+										</span>
+										{pr.starsNote && (
+											<span class="font-mono text-xs text-[var(--text-muted)]">
+												{pr.starsNote}
+											</span>
+										)}
+									</div>
+									<span class="font-mono text-xs text-[var(--text-muted)]">
+										{pr.date} · {pr.diffStat}
+									</span>
+								</div>
+
+								<h3 class="mt-3 font-mono text-sm font-bold text-[var(--text)]">
+									<a
+										href={pr.url}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="hover:text-[var(--accent)]"
+									>
+										{pr.repo} #{pr.number} ↗
+									</a>
+								</h3>
+
+								<p class="mt-1 font-mono text-xs text-[var(--accent)]">{pr.title}</p>
+
+								<p class="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+									{pr.summary[lang]}
+								</p>
+							</div>
+
+							<ul class="mt-4 space-y-1.5 border-t border-[var(--border)] pt-3.5 text-xs text-[var(--text-muted)]">
+								{pr.highlights[lang].map((h) => (
+									<li class="flex items-center gap-2">
+										<span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]"></span>
+										<span>{h}</span>
+									</li>
+								))}
+							</ul>
+						</article>
+					))
+				}
+			</div>
+		</section>
+
+		<!-- Core Verifiable AI Systems -->
+		<section class="mt-14">
+			<h2 class="font-serif text-2xl font-bold text-[var(--text)]">
+				{t.systemsHeading}
+			</h2>
+
+			<div class="mt-5 grid gap-4 sm:grid-cols-2">
+				{
+					CORE_SYSTEMS.map((project) => (
+						<a
+							href={project.url}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="card-editorial card-editorial-hover group flex flex-col justify-between p-6"
+						>
+							<div>
+								<div class="flex items-center justify-between gap-2">
+									<span class="font-serif text-xl font-bold text-[var(--text)] transition group-hover:text-[var(--accent)]">
+										{project.name}
+									</span>
+									<span class="font-mono text-[11px] text-[var(--text-muted)]">
+										{project.category[lang]} ↗
+									</span>
+								</div>
+								<p class="mt-1.5 text-sm font-medium text-[var(--text)]">
+									{project.tagline[lang]}
+								</p>
+								<p class="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
+									{project.description[lang]}
+								</p>
+							</div>
+
+							<div class="mt-4 flex flex-wrap gap-1.5">
+								{project.stack.map((tech) => (
+									<span class="rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
+										{tech}
+									</span>
+								))}
+							</div>
+						</a>
+					))
+				}
+			</div>
+
+			<details class="mt-4 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)]/55 px-4 py-3 text-xs text-[var(--text-muted)]">
+				<summary class="flex cursor-pointer list-none items-center justify-between font-mono font-medium text-[var(--text-secondary)] hover:text-[var(--accent)]">
+					<span>{t.browserDrawerTitle} ({BROWSER_UTILITIES.length})</span>
+					<span class="text-[11px] text-[var(--text-muted)]">{t.browserDrawerHint}</span>
+				</summary>
+				<div class="mt-3 grid gap-3 border-t border-[var(--border)] pt-3 sm:grid-cols-2">
+					{
+						BROWSER_UTILITIES.map((util) => (
+							<a
+								href={util.url}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 transition hover:border-[var(--accent)]"
+							>
+								<div class="flex items-center justify-between">
+									<span class="font-mono text-xs font-bold text-[var(--text)]">{util.name}</span>
+									<span class="font-mono text-[10px] text-[var(--text-muted)]">
+										{util.category[lang]} ↗
+									</span>
+								</div>
+								<p class="mt-1 text-xs font-medium text-[var(--text)]">{util.tagline[lang]}</p>
+								<p class="mt-1 text-xs text-[var(--text-muted)]">{util.description[lang]}</p>
+							</a>
+						))
+					}
+				</div>
+			</details>
+		</section>
+	</div>
+</BaseLayout>

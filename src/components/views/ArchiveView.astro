@@ -1,0 +1,214 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+import { type Lang, UI } from "@/data/site";
+import { formatShortDate, getPostUrl, getPublishedPosts } from "@/utils/posts";
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = UI[lang];
+const posts = await getPublishedPosts(lang);
+
+const categories = Array.from(
+	new Set(
+		posts.map((p) => p.data.category).filter((c): c is string => Boolean(c)),
+	),
+);
+const tags = Array.from(new Set(posts.flatMap((p) => p.data.tags)));
+
+const years = Array.from(
+	new Set(posts.map((p) => p.data.published.getUTCFullYear())),
+).sort((a, b) => b - a);
+---
+
+<BaseLayout lang={lang} title={t.archivePageTitle} description={t.archiveHint}>
+	<div class="mx-auto max-w-4xl px-5 py-12 sm:px-6">
+		<header class="border-b border-[var(--border)] pb-8">
+			<p class="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
+				Archive · {posts.length} {lang === "zh" ? "Posts" : posts.length === 1 ? "Post" : "Posts"}
+			</p>
+			<h1 class="mt-2 font-serif text-3xl font-bold tracking-tight text-[var(--text)] sm:text-4xl">
+				{t.archivePageTitle}
+			</h1>
+			<p class="mt-2 text-sm text-[var(--text-muted)]">
+				{t.archiveHint}
+			</p>
+
+			<!-- Filter Controls -->
+			<div class="mt-5 space-y-3">
+				<div class="flex flex-wrap items-center gap-2">
+					<span class="font-mono text-xs text-[var(--text-muted)]">{t.archiveCategoryLabel}</span>
+					<button
+						type="button"
+						data-filter-type="all"
+						data-filter-value=""
+						class="filter-pill rounded-lg border border-[var(--accent)] bg-[var(--accent)] px-2.5 py-1 text-xs font-semibold text-[#FAF7F2] transition"
+					>
+						{t.archiveAll} ({posts.length})
+					</button>
+					{
+						categories.map((cat) => (
+							<button
+								type="button"
+								data-filter-type="category"
+								data-filter-value={cat}
+								class="filter-pill rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+							>
+								{cat}
+							</button>
+						))
+					}
+				</div>
+
+				<div class="flex flex-wrap items-center gap-1.5">
+					<span class="font-mono text-xs text-[var(--text-muted)]">{t.archiveTagLabel}</span>
+					{
+						tags.map((tag) => (
+							<button
+								type="button"
+								data-filter-type="tag"
+								data-filter-value={tag}
+								class="filter-pill rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+							>
+								#{tag}
+							</button>
+						))
+					}
+				</div>
+			</div>
+		</header>
+
+		<!-- Year Groups -->
+		<div
+			class="mt-10 space-y-10"
+			id="archive-list"
+			data-lang={lang}
+			data-unit={t.archiveCountUnit}
+		>
+			{
+				years.map((year) => {
+					const yearPosts = posts.filter((p) => p.data.published.getUTCFullYear() === year);
+					return (
+						<section class="year-group" data-year={year}>
+							<div class="mb-4 flex items-baseline gap-3">
+								<h2 class="font-serif text-2xl font-bold text-[var(--text)]">{year}</h2>
+								<span class="year-count font-mono text-xs text-[var(--text-muted)]">
+									{yearPosts.length} {lang === "en" && yearPosts.length === 1 ? "post" : t.archiveCountUnit}
+								</span>
+							</div>
+
+							<div class="card-editorial divide-y divide-[var(--border)] overflow-hidden">
+								{yearPosts.map((post) => (
+									<a
+										href={getPostUrl(post)}
+										data-post-item
+										data-category={post.data.category || ""}
+										data-tags={post.data.tags.join(",")}
+										class="group flex flex-col gap-2 px-5 py-4 transition hover:bg-[var(--surface-subtle)]/70 sm:flex-row sm:items-center sm:justify-between"
+									>
+										<div class="flex min-w-0 items-baseline gap-4">
+											<time
+												datetime={post.data.published.toISOString()}
+												class="shrink-0 font-mono text-xs text-[var(--text-muted)]"
+											>
+												{formatShortDate(post.data.published)}
+											</time>
+											<span class="truncate font-serif text-base font-semibold text-[var(--text)] transition group-hover:text-[var(--accent)]">
+												{post.data.title}
+											</span>
+										</div>
+
+										<div class="flex shrink-0 items-center gap-2 pl-12 sm:pl-0">
+											{post.data.category && (
+												<span class="rounded bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent)]">
+													{post.data.category}
+												</span>
+											)}
+										</div>
+									</a>
+								))}
+							</div>
+						</section>
+					);
+				})
+			}
+		</div>
+
+		<p id="archive-empty" class="mt-10 hidden text-center text-sm text-[var(--text-muted)]">
+			{t.archiveEmpty}
+		</p>
+	</div>
+
+	<script is:inline>
+		(() => {
+			const listEl = document.getElementById("archive-list");
+			const lang = listEl?.getAttribute("data-lang") || "zh";
+			const unit = listEl?.getAttribute("data-unit") || "篇";
+			const pills = Array.from(document.querySelectorAll(".filter-pill"));
+			const items = Array.from(document.querySelectorAll("[data-post-item]"));
+			const groups = Array.from(document.querySelectorAll(".year-group"));
+			const emptyMsg = document.getElementById("archive-empty");
+
+			function setActivePill(type, value) {
+				for (const pill of pills) {
+					const pType = pill.getAttribute("data-filter-type");
+					const pVal = pill.getAttribute("data-filter-value") || "";
+					const active = pType === type && pVal === value;
+					pill.classList.toggle("bg-[var(--accent)]", active);
+					pill.classList.toggle("border-[var(--accent)]", active);
+					pill.classList.toggle("text-[#FAF7F2]", active);
+				}
+			}
+
+			function applyFilter(type, value) {
+				let totalVisible = 0;
+				for (const item of items) {
+					const cat = item.getAttribute("data-category") || "";
+					const tags = (item.getAttribute("data-tags") || "").split(",").filter(Boolean);
+					const show =
+						type === "all" ||
+						(type === "category" && cat === value) ||
+						(type === "tag" && tags.includes(value));
+					item.classList.toggle("hidden", !show);
+					if (show) totalVisible++;
+				}
+
+				for (const group of groups) {
+					const visibleCount = group.querySelectorAll("[data-post-item]:not(.hidden)").length;
+					group.classList.toggle("hidden", visibleCount === 0);
+					const countEl = group.querySelector(".year-count");
+					if (countEl) {
+						const label = lang === "en" && visibleCount === 1 ? "post" : unit;
+						countEl.textContent = `${visibleCount} ${label}`;
+					}
+				}
+
+				emptyMsg?.classList.toggle("hidden", totalVisible > 0);
+				setActivePill(type, value);
+			}
+
+			for (const pill of pills) {
+				pill.addEventListener("click", () => {
+					const type = pill.getAttribute("data-filter-type") || "all";
+					const val = pill.getAttribute("data-filter-value") || "";
+					const url = new URL(window.location.href);
+					url.searchParams.delete("category");
+					url.searchParams.delete("tag");
+					if (type === "category" && val) url.searchParams.set("category", val);
+					if (type === "tag" && val) url.searchParams.set("tag", val);
+					window.history.replaceState({}, "", url.toString());
+					applyFilter(type, val);
+				});
+			}
+
+			const params = new URLSearchParams(window.location.search);
+			const initCat = params.get("category");
+			const initTag = params.get("tag");
+			if (initCat) applyFilter("category", initCat);
+			else if (initTag) applyFilter("tag", initTag);
+			else applyFilter("all", "");
+		})();
+	</script>
+</BaseLayout>

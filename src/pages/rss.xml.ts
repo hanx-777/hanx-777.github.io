@@ -3,7 +3,7 @@ import type { APIContext } from "astro";
 import MarkdownIt from "markdown-it";
 import sanitizeHtml from "sanitize-html";
 import { SITE } from "@/data/site";
-import { getPublishedPosts } from "@/utils/posts";
+import { getPostUrl, getPublishedPosts } from "@/utils/posts";
 
 const parser = new MarkdownIt();
 
@@ -16,11 +16,11 @@ function stripInvalidXmlChars(str: string): string {
 }
 
 export async function GET(context: APIContext) {
-	const posts = await getPublishedPosts();
+	const posts = await getPublishedPosts("zh");
 
 	return rss({
 		title: SITE.siteName,
-		description: SITE.subtitle,
+		description: SITE.subtitle.zh,
 		site: context.site ?? SITE.url,
 		items: posts.map((post) => {
 			const content =
@@ -30,7 +30,7 @@ export async function GET(context: APIContext) {
 				title: post.data.title,
 				pubDate: post.data.published,
 				description: post.data.description || "",
-				link: `/posts/${post.slug}/`,
+				link: getPostUrl(post),
 				content: sanitizeHtml(parser.render(cleaned), {
 					allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img"]),
 				}),

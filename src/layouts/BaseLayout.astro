@@ -6,9 +6,10 @@ import "../styles/global.css";
 import Footer from "@components/Footer.astro";
 import Navbar from "@components/Navbar.astro";
 import SearchModal from "@components/SearchModal.astro";
-import { SITE } from "@/data/site";
+import { getCounterpartPath, type Lang, SITE, UI } from "@/data/site";
 
 interface Props {
+	lang?: Lang;
 	title?: string;
 	description?: string;
 	ogType?: "website" | "article";
@@ -16,28 +17,45 @@ interface Props {
 }
 
 const {
+	lang = "zh",
 	title,
-	description = SITE.description,
+	description,
 	ogType = "website",
 	showProgress = false,
 } = Astro.props;
 
+const t = UI[lang];
+const metaDescription = description ?? SITE.description[lang];
 const pageTitle = title
 	? `${title} · ${SITE.title}`
-	: `${SITE.title} — ${SITE.subtitle}`;
+	: `${SITE.title} — ${SITE.subtitle[lang]}`;
 const canonicalURL = new URL(Astro.url.pathname, SITE.url);
+const zhPath =
+	lang === "zh"
+		? Astro.url.pathname
+		: getCounterpartPath(Astro.url.pathname, "en");
+const enPath =
+	lang === "en"
+		? Astro.url.pathname
+		: getCounterpartPath(Astro.url.pathname, "zh");
+const zhURL = new URL(zhPath, SITE.url);
+const enURL = new URL(enPath, SITE.url);
+const rssHref = lang === "en" ? "/en/rss.xml" : "/rss.xml";
 const ogImage = new URL("/avatar.png", SITE.url).href;
 ---
 
 <!doctype html>
-<html lang="zh-CN" class="min-h-screen">
+<html lang={t.htmlLang} class="min-h-screen">
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<title>{pageTitle}</title>
-		<meta name="description" content={description} />
+		<meta name="description" content={metaDescription} />
 		<meta name="author" content={SITE.author} />
 		<link rel="canonical" href={canonicalURL} />
+		<link rel="alternate" hreflang="zh-CN" href={zhURL} />
+		<link rel="alternate" hreflang="en" href={enURL} />
+		<link rel="alternate" hreflang="x-default" href={zhURL} />
 
 		<!-- Favicons -->
 		<link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
@@ -45,18 +63,18 @@ const ogImage = new URL("/avatar.png", SITE.url).href;
 		<link rel="apple-touch-icon" sizes="180x180" href="/favicon/favicon-light-180.png" />
 
 		<!-- RSS -->
-		<link rel="alternate" type="application/rss+xml" title={SITE.siteName} href="/rss.xml" />
+		<link rel="alternate" type="application/rss+xml" title={SITE.siteName} href={rssHref} />
 
 		<!-- Open Graph / Twitter -->
 		<meta property="og:site_name" content={SITE.siteName} />
 		<meta property="og:title" content={pageTitle} />
-		<meta property="og:description" content={description} />
+		<meta property="og:description" content={metaDescription} />
 		<meta property="og:type" content={ogType} />
 		<meta property="og:url" content={canonicalURL} />
 		<meta property="og:image" content={ogImage} />
 		<meta name="twitter:card" content="summary" />
 		<meta name="twitter:title" content={pageTitle} />
-		<meta name="twitter:description" content={description} />
+		<meta name="twitter:description" content={metaDescription} />
 		<meta name="twitter:image" content={ogImage} />
 
 		<!-- Editorial serif + sans web fonts (graceful non-blocking fallback to Songti/PingFang/Georgia) -->
@@ -80,17 +98,17 @@ const ogImage = new URL("/avatar.png", SITE.url).href;
 			})();
 		</script>
 	</head>
-	<body class="min-h-screen flex flex-col font-sans antialiased">
+	<body class="min-h-screen flex flex-col overflow-x-clip font-sans antialiased">
 		{showProgress && <div id="reading-progress" aria-hidden="true" />}
 
-		<Navbar />
+		<Navbar lang={lang} />
 
 		<main class="flex-1 w-full">
 			<slot />
 		</main>
 
-		<Footer />
-		<SearchModal />
+		<Footer lang={lang} />
+		<SearchModal lang={lang} />
 
 		<!-- Global Copy BibTeX + Reading Progress script -->
 		<script is:inline>
@@ -106,7 +124,7 @@ const ogImage = new URL("/avatar.png", SITE.url).href;
 					const labelEl = btn.querySelector("[data-copy-label]");
 					if (labelEl) {
 						const prev = labelEl.textContent;
-						labelEl.textContent = "已复制 BibTeX ✓";
+						labelEl.textContent = btn.getAttribute("data-copied-label") || "Copied ✓";
 						setTimeout(() => {
 							labelEl.textContent = prev;
 						}, 1800);

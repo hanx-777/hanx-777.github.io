@@ -1,9 +1,28 @@
 import { type CollectionEntry, getCollection } from "astro:content";
+import type { Lang } from "@/data/site";
 
 export type BlogPost = CollectionEntry<"posts">;
 
-export async function getPublishedPosts(): Promise<BlogPost[]> {
-	const posts = await getCollection("posts", ({ data }) => {
+export function getPostLang(post: BlogPost): Lang {
+	return post.slug.startsWith("en/") ? "en" : "zh";
+}
+
+export function getCleanSlug(post: BlogPost): string {
+	return post.slug.replace(/^en\//, "");
+}
+
+export function getPostUrl(post: BlogPost): string {
+	const lang = getPostLang(post);
+	const clean = getCleanSlug(post);
+	return lang === "en" ? `/en/posts/${clean}/` : `/posts/${clean}/`;
+}
+
+export async function getPublishedPosts(
+	lang: Lang = "zh",
+): Promise<BlogPost[]> {
+	const posts = await getCollection("posts", ({ slug, data }) => {
+		const isEn = slug.startsWith("en/");
+		if (lang === "en" ? !isEn : isEn) return false;
 		return import.meta.env.PROD ? data.draft !== true : true;
 	});
 	return posts.sort((a, b) => {

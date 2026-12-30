@@ -1,7 +1,22 @@
 ---
-import { SITE } from "@/data/site";
+import {
+	getCounterpartPath,
+	type Lang,
+	localizePath,
+	NAV_LINKS,
+	SITE,
+	UI,
+} from "@/data/site";
 
+interface Props {
+	lang?: Lang;
+}
+
+const { lang = "zh" } = Astro.props;
+const t = UI[lang];
 const year = new Date().getFullYear();
+const rssHref = lang === "en" ? "/en/rss.xml" : "/rss.xml";
+const counterpartHref = getCounterpartPath(Astro.url.pathname, lang);
 ---
 
 <footer class="mt-20 border-t border-[var(--border)] bg-[var(--surface)]/60">
@@ -12,7 +27,7 @@ const year = new Date().getFullYear();
 					“{SITE.motto}”
 				</p>
 				<p class="mt-2 font-mono text-xs text-[var(--text-muted)]">
-					© {year} {SITE.author} ({SITE.handle}) · Content licensed under{" "}
+					© {year} {SITE.author} ({SITE.handle}) · {t.footerLicensePrefix}{" "}
 					<a
 						href={SITE.license.url}
 						target="_blank"
@@ -25,17 +40,23 @@ const year = new Date().getFullYear();
 			</div>
 
 			<div class="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs text-[var(--text-muted)]">
-				<a href="/" class="hover:text-[var(--accent)]">Home</a>
-				<a href="/research/" class="hover:text-[var(--accent)]">Research &amp; PRs</a>
-				<a href="/archive/" class="hover:text-[var(--accent)]">Archive</a>
-				<a href="/about/" class="hover:text-[var(--accent)]">About</a>
+				{
+					NAV_LINKS.map((item) => (
+						<a href={localizePath(item.path, lang)} class="hover:text-[var(--accent)]">
+							{item.label[lang]}
+						</a>
+					))
+				}
 				<a href={SITE.github} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--accent)]">
 					GitHub
 				</a>
 				<a href={SITE.openReview} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--accent)]">
 					OpenReview
 				</a>
-				<a href="/rss.xml" class="hover:text-[var(--accent)]">RSS</a>
+				<a href={rssHref} class="hover:text-[var(--accent)]">RSS</a>
+				<a href={counterpartHref} class="font-semibold text-[var(--accent)] hover:underline">
+					{lang === "zh" ? "English" : "中文"}
+				</a>
 			</div>
 		</div>
 	</div>

@@ -1,13 +1,24 @@
 ---
 import { Icon } from "astro-icon/components";
+import { type Lang, UI } from "@/data/site";
+
+interface Props {
+	lang?: Lang;
+}
+
+const { lang = "zh" } = Astro.props;
+const t = UI[lang];
 ---
 
 <div
 	id="search-modal"
+	data-hint={t.searchHint}
+	data-dev-note={t.searchDevNote}
+	data-empty={t.searchEmpty}
 	class="fixed inset-0 z-50 hidden items-start justify-center bg-black/45 px-4 pt-20 backdrop-blur-sm"
 	role="dialog"
 	aria-modal="true"
-	aria-label="站内搜索"
+	aria-label={t.searchBtn}
 >
 	<div
 		id="search-panel"
@@ -18,7 +29,7 @@ import { Icon } from "astro-icon/components";
 			<input
 				id="search-input"
 				type="text"
-				placeholder="搜索论文、开源 PR、技术文章…"
+				placeholder={t.searchPlaceholder}
 				autocomplete="off"
 				class="w-full bg-transparent text-sm text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none"
 			/>
@@ -33,7 +44,7 @@ import { Icon } from "astro-icon/components";
 
 		<div id="search-results" class="max-h-[60vh] overflow-y-auto p-3 text-sm">
 			<p class="px-3 py-6 text-center text-xs text-[var(--text-muted)]">
-				输入关键词实时搜索（如 <code class="font-mono text-[var(--accent)]">CovRA</code>、<code class="font-mono text-[var(--accent)]">Docling</code>、<code class="font-mono text-[var(--accent)]">Pyodide</code>、<code class="font-mono text-[var(--accent)]">Shadow DOM</code>）
+				{t.searchHint}
 			</p>
 		</div>
 	</div>
@@ -48,9 +59,21 @@ import { Icon } from "astro-icon/components";
 		const closeBtn = document.getElementById("close-search-btn");
 		if (!modal || !input || !resultsEl) return;
 
+		const hintText = modal.getAttribute("data-hint") || "";
+		const devNoteText = modal.getAttribute("data-dev-note") || "";
+		const emptyText = modal.getAttribute("data-empty") || "";
+
 		let pagefindLoaded = false;
 		let pagefindFailed = false;
 		let timer = null;
+
+		function renderNotice(text) {
+			resultsEl.innerHTML = "";
+			const p = document.createElement("p");
+			p.className = "px-3 py-6 text-center text-xs text-[var(--text-muted)]";
+			p.textContent = text;
+			resultsEl.appendChild(p);
+		}
 
 		async function ensurePagefind() {
 			if (pagefindLoaded || pagefindFailed) return;
@@ -97,23 +120,20 @@ import { Icon } from "astro-icon/components";
 			const query = input.value.trim();
 			if (timer) clearTimeout(timer);
 			if (!query) {
-				resultsEl.innerHTML =
-					'<p class="px-3 py-6 text-center text-xs text-[var(--text-muted)]">输入关键词实时搜索（如 CovRA、Docling、Pyodide、Shadow DOM）</p>';
+				renderNotice(hintText);
 				return;
 			}
 
 			timer = setTimeout(async () => {
 				await ensurePagefind();
 				if (!window.pagefind) {
-					resultsEl.innerHTML =
-						'<p class="px-3 py-6 text-center text-xs text-[var(--text-muted)]">本地开发模式未加载 Pagefind 索引，生产构建（pnpm build）后即可使用全文搜索。</p>';
+					renderNotice(devNoteText);
 					return;
 				}
 				const search = await window.pagefind.search(query);
 				const items = await Promise.all(search.results.slice(0, 8).map((r) => r.data()));
 				if (items.length === 0) {
-					resultsEl.innerHTML =
-						'<p class="px-3 py-6 text-center text-xs text-[var(--text-muted)]">未找到相关结果</p>';
+					renderNotice(emptyText);
 					return;
 				}
 				resultsEl.innerHTML = items
