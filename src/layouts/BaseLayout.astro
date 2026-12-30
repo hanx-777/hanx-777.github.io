@@ -1,0 +1,132 @@
+---
+import "@fontsource-variable/jetbrains-mono";
+import "katex/dist/katex.css";
+import "../styles/global.css";
+
+import Footer from "@components/Footer.astro";
+import Navbar from "@components/Navbar.astro";
+import SearchModal from "@components/SearchModal.astro";
+import { SITE } from "@/data/site";
+
+interface Props {
+	title?: string;
+	description?: string;
+	ogType?: "website" | "article";
+	showProgress?: boolean;
+}
+
+const {
+	title,
+	description = SITE.description,
+	ogType = "website",
+	showProgress = false,
+} = Astro.props;
+
+const pageTitle = title
+	? `${title} · ${SITE.title}`
+	: `${SITE.title} — ${SITE.subtitle}`;
+const canonicalURL = new URL(Astro.url.pathname, SITE.url);
+const ogImage = new URL("/avatar.png", SITE.url).href;
+---
+
+<!doctype html>
+<html lang="zh-CN" class="min-h-screen">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>{pageTitle}</title>
+		<meta name="description" content={description} />
+		<meta name="author" content={SITE.author} />
+		<link rel="canonical" href={canonicalURL} />
+
+		<!-- Favicons -->
+		<link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
+		<link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-light-32.png" />
+		<link rel="apple-touch-icon" sizes="180x180" href="/favicon/favicon-light-180.png" />
+
+		<!-- RSS -->
+		<link rel="alternate" type="application/rss+xml" title={SITE.siteName} href="/rss.xml" />
+
+		<!-- Open Graph / Twitter -->
+		<meta property="og:site_name" content={SITE.siteName} />
+		<meta property="og:title" content={pageTitle} />
+		<meta property="og:description" content={description} />
+		<meta property="og:type" content={ogType} />
+		<meta property="og:url" content={canonicalURL} />
+		<meta property="og:image" content={ogImage} />
+		<meta name="twitter:card" content="summary" />
+		<meta name="twitter:title" content={pageTitle} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={ogImage} />
+
+		<!-- Editorial serif + sans web fonts (graceful non-blocking fallback to Songti/PingFang/Georgia) -->
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Noto+Serif+SC:wght@500;600;700&display=swap"
+			rel="stylesheet"
+		/>
+
+		<!-- Prevent dark/light flash -->
+		<script is:inline>
+			(() => {
+				const stored = localStorage.getItem("hanx-theme");
+				const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+				if (stored === "dark" || (!stored && prefersDark)) {
+					document.documentElement.classList.add("dark");
+				} else {
+					document.documentElement.classList.remove("dark");
+				}
+			})();
+		</script>
+	</head>
+	<body class="min-h-screen flex flex-col font-sans antialiased">
+		{showProgress && <div id="reading-progress" aria-hidden="true" />}
+
+		<Navbar />
+
+		<main class="flex-1 w-full">
+			<slot />
+		</main>
+
+		<Footer />
+		<SearchModal />
+
+		<!-- Global Copy BibTeX + Reading Progress script -->
+		<script is:inline>
+			document.addEventListener("click", async (event) => {
+				const target = event.target;
+				if (!(target instanceof Element)) return;
+				const btn = target.closest("[data-copy-text]");
+				if (!btn) return;
+				const text = btn.getAttribute("data-copy-text");
+				if (!text) return;
+				try {
+					await navigator.clipboard.writeText(text);
+					const labelEl = btn.querySelector("[data-copy-label]");
+					if (labelEl) {
+						const prev = labelEl.textContent;
+						labelEl.textContent = "已复制 BibTeX ✓";
+						setTimeout(() => {
+							labelEl.textContent = prev;
+						}, 1800);
+					}
+				} catch {
+					// Fallback ignored
+				}
+			});
+
+			const bar = document.getElementById("reading-progress");
+			if (bar) {
+				const update = () => {
+					const scrollTop = window.scrollY;
+					const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+					const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+					bar.style.width = `${pct}%`;
+				};
+				window.addEventListener("scroll", update, { passive: true });
+				update();
+			}
+		</script>
+	</body>
+</html>

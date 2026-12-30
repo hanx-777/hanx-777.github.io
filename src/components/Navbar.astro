@@ -1,141 +1,165 @@
 ---
+import { Image } from "astro:assets";
+import avatarImg from "@assets/images/avatar.png";
 import { Icon } from "astro-icon/components";
-import { navBarConfig, siteConfig } from "../config";
-import { LinkPresets } from "../constants/link-presets";
-import { LinkPreset, type NavBarLink } from "../types/config";
-import { url } from "../utils/url-utils";
-import LightDarkSwitch from "./LightDarkSwitch.svelte";
-import Search from "./Search.svelte";
-import DisplaySettings from "./widget/DisplaySettings.svelte";
-import NavMenuPanel from "./widget/NavMenuPanel.astro";
+import { NAV_LINKS, SITE } from "@/data/site";
 
-const className = Astro.props.class;
+const pathname = Astro.url.pathname;
 
-let links: NavBarLink[] = navBarConfig.links.map(
-	(item: NavBarLink | LinkPreset): NavBarLink => {
-		if (typeof item === "number") {
-			return LinkPresets[item];
-		}
-		return item;
-	},
-);
+function isActive(href: string): boolean {
+	if (href === "/") return pathname === "/";
+	return pathname.startsWith(href);
+}
 ---
-<div id="navbar" class="z-50 onload-animation">
-    <div class="absolute h-8 left-0 right-0 -top-8 bg-[var(--card-bg)] transition"></div> <!-- used for onload animation -->
-    <div class:list={[
-        className,
-        "card-base !overflow-visible max-w-[var(--page-width)] h-[4.5rem] !rounded-t-none mx-auto flex items-center justify-between px-4"]}>
-        <a href={url('/')} class="btn-plain scale-animation rounded-lg h-[3.25rem] px-5 font-bold active:scale-95">
-            <div class="flex flex-row text-[var(--primary)] items-center text-md">
-                <Icon name="material-symbols:home-outline-rounded" class="text-[1.75rem] mb-1 mr-2" />
-                {siteConfig.title}
-            </div>
-        </a>
-        <div class="hidden md:flex">
-            {links.map((l) => {
-                return <a aria-label={l.name} href={l.external ? l.url : url(l.url)} target={l.external ? "_blank" : null}
-                          class="btn-plain scale-animation rounded-lg h-11 font-bold px-5 active:scale-95"
-                >
-                    <div class="flex items-center">
-                        {l.name}
-                        {l.external && <Icon name="fa6-solid:arrow-up-right-from-square" class="text-[0.875rem] transition -translate-y-[1px] ml-1 text-black/[0.2] dark:text-white/[0.2]"></Icon>}
-                    </div>
-                </a>;
-            })}
-        </div>
-        <div class="flex">
-            <!--<SearchPanel client:load>-->
-            <Search client:only="svelte"></Search>
-            {!siteConfig.themeColor.fixed && (
-                    <button aria-label="Display Settings" class="btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90" id="display-settings-switch">
-                        <Icon name="material-symbols:palette-outline" class="text-[1.25rem]"></Icon>
-                    </button>
-            )}
-            <LightDarkSwitch client:only="svelte"></LightDarkSwitch>
-            <button aria-label="Menu" name="Nav Menu" class="btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90 md:!hidden" id="nav-menu-switch">
-                <Icon name="material-symbols:menu-rounded" class="text-[1.25rem]"></Icon>
-            </button>
-        </div>
-        <NavMenuPanel links={links}></NavMenuPanel>
-        <DisplaySettings client:only="svelte"></DisplaySettings>
-    </div>
-</div>
 
-<script>
-function switchTheme() {
-    if (localStorage.theme === 'dark') {
-        document.documentElement.classList.remove('dark');
-        localStorage.theme = 'light';
-    } else {
-        document.documentElement.classList.add('dark');
-        localStorage.theme = 'dark';
-    }
-}
+<header
+	class="sticky top-0 z-40 w-full border-b border-[var(--border)] bg-[var(--bg)]/85 backdrop-blur-md transition-colors"
+>
+	<div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-5 sm:px-6">
+		<!-- Brand -->
+		<a href="/" class="group flex items-center gap-3">
+			<div
+				class="h-9 w-9 overflow-hidden rounded-full border border-[var(--border-strong)] bg-[var(--surface-subtle)] shadow-sm transition-transform duration-200 group-hover:scale-105"
+			>
+				<Image
+					src={avatarImg}
+					alt="lxw avatar"
+					width={72}
+					height={72}
+					class="h-full w-full object-cover"
+				/>
+			</div>
+			<div class="flex flex-col leading-tight">
+				<span class="font-serif text-base font-bold tracking-tight text-[var(--text)]">
+					{SITE.author}
+				</span>
+				<span class="font-mono text-[11px] text-[var(--text-muted)]">
+					{SITE.handle}
+				</span>
+			</div>
+		</a>
 
-function loadButtonScript() {
-    let switchBtn = document.getElementById("scheme-switch");
-    if (switchBtn) {
-        switchBtn.onclick = function () {
-            switchTheme()
-        };
-    }
+		<!-- Desktop Navigation -->
+		<nav aria-label="主导航" class="hidden items-center gap-1 md:flex">
+			{
+				NAV_LINKS.map((item) => {
+					const active = isActive(item.href);
+					return (
+						<a
+							href={item.href}
+							class:list={[
+								"rounded-lg px-3.5 py-2 text-sm font-medium transition-colors",
+								active
+									? "bg-[var(--accent-soft)] text-[var(--accent)]"
+									: "text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]",
+							]}
+						>
+							{item.label}
+						</a>
+					);
+				})
+			}
+		</nav>
 
-    let settingBtn = document.getElementById("display-settings-switch");
-    if (settingBtn) {
-        settingBtn.onclick = function () {
-            let settingPanel = document.getElementById("display-setting");
-            if (settingPanel) {
-                settingPanel.classList.toggle("float-panel-closed");
-            }
-        };
-    }
+		<!-- Utility Controls -->
+		<div class="flex items-center gap-1.5">
+			<button
+				type="button"
+				id="open-search-btn"
+				aria-label="搜索文章"
+				class="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs text-[var(--text-muted)] transition hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+			>
+				<Icon name="material-symbols:search-rounded" class="h-4 w-4" />
+				<span class="hidden sm:inline">搜索</span>
+				<kbd
+					class="hidden rounded border border-[var(--border)] bg-[var(--surface-subtle)] px-1.5 py-0.5 font-mono text-[10px] sm:inline"
+				>
+					⌘K
+				</kbd>
+			</button>
 
-    let menuBtn = document.getElementById("nav-menu-switch");
-    if (menuBtn) {
-        menuBtn.onclick = function () {
-            let menuPanel = document.getElementById("nav-menu-panel");
-            if (menuPanel) {
-                menuPanel.classList.toggle("float-panel-closed");
-            }
-        };
-    }
-}
+			<a
+				href={SITE.github}
+				target="_blank"
+				rel="noopener noreferrer"
+				aria-label="GitHub"
+				class="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] transition hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]"
+			>
+				<Icon name="fa6-brands:github" class="h-[18px] w-[18px]" />
+			</a>
 
-loadButtonScript();
+			<button
+				type="button"
+				id="theme-toggle-btn"
+				aria-label="切换深浅色主题"
+				class="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] transition hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]"
+			>
+				<Icon
+					name="material-symbols:light-mode-outline-rounded"
+					class="hidden h-[19px] w-[19px] dark:block"
+				/>
+				<Icon
+					name="material-symbols:dark-mode-outline-rounded"
+					class="block h-[19px] w-[19px] dark:hidden"
+				/>
+			</button>
+
+			<button
+				type="button"
+				id="mobile-menu-btn"
+				aria-label="打开菜单"
+				class="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] transition hover:bg-[var(--surface-subtle)] hover:text-[var(--text)] md:hidden"
+			>
+				<Icon name="material-symbols:menu-rounded" class="h-5 w-5" />
+			</button>
+		</div>
+	</div>
+
+	<!-- Mobile Menu -->
+	<div
+		id="mobile-nav-drawer"
+		class="hidden border-t border-[var(--border)] bg-[var(--surface)] px-5 py-3 md:hidden"
+	>
+		<div class="flex flex-col gap-1">
+			{
+				NAV_LINKS.map((item) => {
+					const active = isActive(item.href);
+					return (
+						<a
+							href={item.href}
+							class:list={[
+								"flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium",
+								active
+									? "bg-[var(--accent-soft)] text-[var(--accent)]"
+									: "text-[var(--text-secondary)] hover:bg-[var(--surface-subtle)]",
+							]}
+						>
+							<span>{item.label}</span>
+							<span class="font-mono text-xs text-[var(--text-muted)]">{item.enLabel}</span>
+						</a>
+					);
+				})
+			}
+		</div>
+	</div>
+</header>
+
+<script is:inline>
+	(() => {
+		const themeBtn = document.getElementById("theme-toggle-btn");
+		if (themeBtn) {
+			themeBtn.addEventListener("click", () => {
+				const isDark = document.documentElement.classList.toggle("dark");
+				localStorage.setItem("hanx-theme", isDark ? "dark" : "light");
+			});
+		}
+
+		const menuBtn = document.getElementById("mobile-menu-btn");
+		const drawer = document.getElementById("mobile-nav-drawer");
+		if (menuBtn && drawer) {
+			menuBtn.addEventListener("click", () => {
+				drawer.classList.toggle("hidden");
+			});
+		}
+	})();
 </script>
-
-{import.meta.env.PROD && <script is:inline define:vars={{scriptUrl: url('/pagefind/pagefind.js')}}>
-async function loadPagefind() {
-    try {
-        const response = await fetch(scriptUrl, { method: 'HEAD' });
-        if (!response.ok) {
-            throw new Error(`Pagefind script not found: ${response.status}`);
-        }
-
-        const pagefind = await import(scriptUrl);
-
-        await pagefind.options({
-            excerptLength: 20
-        });
-
-        window.pagefind = pagefind;
-
-        document.dispatchEvent(new CustomEvent('pagefindready'));
-        console.log('Pagefind loaded and initialized successfully, event dispatched.');
-    } catch (error) {
-        console.error('Failed to load Pagefind:', error);
-        window.pagefind = {
-            search: () => Promise.resolve({ results: [] }),
-            options: () => Promise.resolve(),
-        };
-        document.dispatchEvent(new CustomEvent('pagefindloaderror'));
-        console.log('Pagefind load error, event dispatched.');
-    }
-}
-
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', loadPagefind);
-} else {
-    loadPagefind();
-}
-</script>}

@@ -1,0 +1,492 @@
+---
+import { Image } from "astro:assets";
+import avatarImg from "@assets/images/avatar.png";
+import BaseLayout from "@layouts/BaseLayout.astro";
+import { Icon } from "astro-icon/components";
+import {
+	FEATURED_PROJECTS,
+	OPEN_SOURCE_PRS,
+	PUBLICATIONS,
+	SIDE_PROJECTS,
+	SITE,
+} from "@/data/site";
+import { formatDate, getPublishedPosts } from "@/utils/posts";
+
+const posts = await getPublishedPosts();
+const enrichedPosts = await Promise.all(
+	posts.map(async (post) => {
+		const { remarkPluginFrontmatter } = await post.render();
+		return {
+			post,
+			minutes: remarkPluginFrontmatter?.minutes ?? 3,
+			words: remarkPluginFrontmatter?.words ?? 0,
+		};
+	}),
+);
+const leadPaper = PUBLICATIONS[0];
+---
+
+<BaseLayout>
+	<!-- Editorial Hero -->
+	<section class="relative overflow-hidden border-b border-[var(--border)] paper-dots">
+		<!-- Subtle editorial geometric arc decoration -->
+		<svg
+			aria-hidden="true"
+			viewBox="0 0 600 420"
+			class="pointer-events-none absolute -right-24 -top-16 h-[420px] w-[600px] opacity-35 dark:opacity-20"
+			fill="none"
+		>
+			<circle cx="420" cy="180" r="190" stroke="#C96442" stroke-width="1.2" stroke-dasharray="5 7" />
+			<circle cx="420" cy="180" r="260" stroke="#B8863B" stroke-width="1" opacity="0.65" />
+			<path d="M160 360 Q 340 120 560 210" stroke="#C96442" stroke-width="1.4" opacity="0.5" />
+		</svg>
+
+		<div class="relative mx-auto max-w-5xl px-5 py-14 sm:px-6 sm:py-20">
+			<div class="grid items-center gap-10 lg:grid-cols-12">
+				<!-- Left Editorial Copy -->
+				<div class="lg:col-span-7">
+					<div
+						class="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-1 text-xs font-medium text-[var(--text-secondary)] shadow-sm"
+					>
+						<span class="h-2 w-2 rounded-full bg-[var(--accent)]"></span>
+						<span>ICLR 2027 Accepted · docling (72k★) Contributor</span>
+					</div>
+
+					<h1
+						class="mt-5 font-serif text-4xl font-bold tracking-tight text-[var(--text)] sm:text-5xl"
+					>
+						Hi, I’m <span class="text-[var(--accent)]">lxw</span>.
+					</h1>
+
+					<p class="mt-4 max-w-xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
+						专注 <strong class="font-semibold text-[var(--text)]">大模型高效微调（PEFT / LoRA）</strong>、
+						<strong class="font-semibold text-[var(--text)]">上游开源 AI 基础设施</strong> 与
+						<strong class="font-semibold text-[var(--text)]">可验证智能体 / 零后端浏览器工具</strong>。
+					</p>
+
+					<p class="mt-2.5 max-w-xl text-sm leading-relaxed text-[var(--text-muted)]">
+						Researching parameter-efficient fine-tuning, shipping focused fixes to open-source AI
+						tooling, and building grounded systems that can be executed, traced, and trusted.
+					</p>
+
+					<!-- CTA Buttons -->
+					<div class="mt-7 flex flex-wrap items-center gap-3">
+						<a
+							href="/research/"
+							class="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-[#FAF7F2] shadow-sm transition hover:bg-[var(--accent-hover)]"
+						>
+							<Icon name="fa6-solid:graduation-cap" class="h-4 w-4" />
+							<span>论文与开源 PR</span>
+						</a>
+
+						<a
+							href="#writing"
+							class="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold text-[var(--text)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+						>
+							<Icon name="material-symbols:article-outline-rounded" class="h-4 w-4" />
+							<span>阅读技术文章</span>
+						</a>
+
+						<a
+							href={SITE.github}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 py-2.5 font-mono text-xs font-medium text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+						>
+							<Icon name="fa6-brands:github" class="h-4 w-4" />
+							<span>GitHub</span>
+						</a>
+
+						<a
+							href={SITE.openReview}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 py-2.5 font-mono text-xs font-medium text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+						>
+							<span>OpenReview ↗</span>
+						</a>
+					</div>
+				</div>
+
+				<!-- Right Portrait & Identity Card -->
+				<div class="lg:col-span-5">
+					<div class="card-editorial relative overflow-hidden p-5 sm:p-6">
+						<div class="flex items-center gap-4">
+							<div
+								class="h-24 w-24 shrink-0 overflow-hidden rounded-2xl border-2 border-[var(--accent)]/40 bg-[var(--surface-subtle)] shadow-sm sm:h-28 sm:w-28"
+							>
+								<Image
+									src={avatarImg}
+									alt="lxw illustrated scholar cat avatar"
+									width={256}
+									height={256}
+									class="h-full w-full object-cover"
+								/>
+							</div>
+
+							<div class="min-w-0">
+								<div class="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--accent)]">
+									Researcher &amp; Builder
+								</div>
+								<div class="mt-0.5 font-serif text-xl font-bold text-[var(--text)]">
+									lxw <span class="font-mono text-xs font-normal text-[var(--text-muted)]">@hanx-777</span>
+								</div>
+								<p class="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
+									“{SITE.motto}”
+								</p>
+							</div>
+						</div>
+
+						<!-- Highlight Telemetry Strip -->
+						<div class="mt-5 grid grid-cols-3 gap-2.5 border-t border-[var(--border)] pt-4">
+							<div class="rounded-xl bg-[var(--surface-subtle)] px-3 py-2.5">
+								<div class="font-mono text-sm font-bold text-[var(--accent)]">ICLR ’27</div>
+								<div class="mt-0.5 text-[11px] text-[var(--text-muted)]">CovRA Main</div>
+							</div>
+							<div class="rounded-xl bg-[var(--surface-subtle)] px-3 py-2.5">
+								<div class="font-mono text-sm font-bold text-[var(--text)]">72k★</div>
+								<div class="mt-0.5 text-[11px] text-[var(--text-muted)]">docling PR</div>
+							</div>
+							<div class="rounded-xl bg-[var(--surface-subtle)] px-3 py-2.5">
+								<div class="font-mono text-sm font-bold text-[var(--text)]">6 Repos</div>
+								<div class="mt-0.5 text-[11px] text-[var(--text-muted)]">AI4Ed &amp; MV3</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<div class="mx-auto max-w-5xl space-y-16 px-5 pt-14 sm:px-6">
+		<!-- Section 1: Research & Upstream PRs Spotlight Bento -->
+		<section aria-labelledby="spotlight-heading">
+			<div class="mb-6 flex items-end justify-between gap-4">
+				<div>
+					<p class="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
+						01 · Research &amp; Open Source
+					</p>
+					<h2 id="spotlight-heading" class="mt-1 font-serif text-2xl font-bold text-[var(--text)] sm:text-3xl">
+						论文发表与社区贡献
+					</h2>
+				</div>
+				<a
+					href="/research/"
+					class="font-mono text-xs font-medium text-[var(--text-muted)] transition hover:text-[var(--accent)]"
+				>
+					查看全部细节 →
+				</a>
+			</div>
+
+			<div class="grid gap-5 lg:grid-cols-12">
+				<!-- Paper Spotlight -->
+				<article class="card-editorial card-editorial-hover relative overflow-hidden p-6 lg:col-span-7">
+					<div class="absolute inset-y-0 left-0 w-1 bg-[var(--accent)]"></div>
+
+					<div class="flex flex-wrap items-center gap-2">
+						<span
+							class="rounded-md bg-[var(--accent)] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#FAF7F2]"
+						>
+							{leadPaper.venue}
+						</span>
+						<span
+							class="rounded-md bg-[var(--surface-subtle)] px-2.5 py-0.5 font-mono text-xs text-[var(--text-muted)]"
+						>
+							{leadPaper.venueTrack}
+						</span>
+						<span class="font-mono text-xs text-[var(--text-muted)]">OpenReview #3484</span>
+					</div>
+
+					<h3 class="mt-3 font-serif text-xl font-bold leading-snug text-[var(--text)] sm:text-2xl">
+						<a href={leadPaper.blogUrl} class="transition hover:text-[var(--accent)]">
+							{leadPaper.title}
+						</a>
+					</h3>
+
+					<p class="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+						{leadPaper.tldr}
+					</p>
+
+					<!-- Paper Metrics -->
+					<div class="mt-5 grid grid-cols-3 gap-2.5">
+						{
+							leadPaper.metrics.map((m) => (
+								<div class="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)]/70 px-3 py-2.5">
+									<div class="font-mono text-sm font-bold text-[var(--accent)] sm:text-base">
+										{m.value}
+									</div>
+									<div class="mt-0.5 text-[11px] leading-tight text-[var(--text-muted)]">
+										{m.label}
+									</div>
+								</div>
+							))
+						}
+					</div>
+
+					<!-- Paper Actions -->
+					<div class="mt-5 flex flex-wrap items-center gap-2.5">
+						<a
+							href={leadPaper.blogUrl}
+							class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--text)] px-3.5 py-2 text-xs font-semibold text-[var(--bg)] transition hover:opacity-90"
+						>
+							<span>深度解读</span>
+							<span>→</span>
+						</a>
+						<a
+							href={leadPaper.openReviewUrl}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2 font-mono text-xs font-medium text-[var(--text-secondary)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+						>
+							<span>OpenReview ↗</span>
+						</a>
+						<button
+							type="button"
+							data-copy-text={leadPaper.bibtex}
+							class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 font-mono text-xs font-medium text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+						>
+							<Icon name="material-symbols:content-copy-outline-rounded" class="h-3.5 w-3.5" />
+							<span data-copy-label>Copy BibTeX</span>
+						</button>
+					</div>
+				</article>
+
+				<!-- Upstream PRs Card -->
+				<div class="card-editorial flex flex-col justify-between p-6 lg:col-span-5">
+					<div>
+						<div class="flex items-center justify-between">
+							<h3 class="font-serif text-lg font-bold text-[var(--text)]">
+								上游开源 PR
+							</h3>
+							<span class="font-mono text-xs text-[var(--text-muted)]">Upstream Contributions</span>
+						</div>
+
+						<div class="mt-4 space-y-4">
+							{
+								OPEN_SOURCE_PRS.map((pr) => (
+									<a
+										href={pr.url}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="block rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)]/55 p-3.5 transition hover:border-[var(--accent)]"
+									>
+										<div class="flex flex-wrap items-center justify-between gap-2">
+											<span class="font-mono text-xs font-semibold text-[var(--text)]">
+												{pr.repo} #{pr.number}
+											</span>
+											<span
+												class:list={[
+													"rounded px-2 py-0.5 font-mono text-[10px] font-bold tracking-wide",
+													pr.status === "MERGED"
+														? "bg-[var(--accent)] text-[#FAF7F2]"
+														: "bg-[var(--ochre-soft)] text-[var(--ochre)]",
+												]}
+											>
+												{pr.status}
+											</span>
+										</div>
+										<p class="mt-1.5 font-mono text-[11px] text-[var(--text-muted)]">
+											{pr.title}
+										</p>
+										<p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+											{pr.summary}
+										</p>
+									</a>
+								))
+							}
+						</div>
+					</div>
+
+					<div class="mt-4 border-t border-[var(--border)] pt-3.5">
+						<a
+							href="/posts/oss-prs-docling-and-deerflow/"
+							class="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent)] hover:underline"
+						>
+							<span>阅读 PR 排查与修复实录</span>
+							<span>→</span>
+						</a>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- Section 2: Selected Projects -->
+		<section aria-labelledby="projects-heading">
+			<div class="mb-6 flex items-end justify-between gap-4">
+				<div>
+					<p class="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
+						02 · Selected Projects
+					</p>
+					<h2 id="projects-heading" class="mt-1 font-serif text-2xl font-bold text-[var(--text)] sm:text-3xl">
+						个人开源仓库
+					</h2>
+				</div>
+				<a
+					href={`${SITE.github}?tab=repositories`}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="font-mono text-xs font-medium text-[var(--text-muted)] transition hover:text-[var(--accent)]"
+				>
+					GitHub 全部仓库 ↗
+				</a>
+			</div>
+
+			<div class="grid gap-4 sm:grid-cols-2">
+				{
+					FEATURED_PROJECTS.map((project) => (
+						<a
+							href={project.url}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="card-editorial card-editorial-hover group flex flex-col justify-between p-5"
+						>
+							<div>
+								<div class="flex items-center justify-between gap-2">
+									<div class="flex items-center gap-2">
+										<span class="font-serif text-lg font-bold text-[var(--text)] transition group-hover:text-[var(--accent)]">
+											{project.name}
+										</span>
+										{project.badge && (
+											<span class="rounded bg-[var(--accent-soft)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--accent)]">
+												{project.badge}
+											</span>
+										)}
+									</div>
+									<span class="font-mono text-[11px] text-[var(--text-muted)]">
+										{project.category} ↗
+									</span>
+								</div>
+								<p class="mt-2 text-sm font-medium text-[var(--text)]">
+									{project.tagline}
+								</p>
+								<p class="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
+									{project.description}
+								</p>
+							</div>
+
+							<div class="mt-4 flex flex-wrap gap-1.5">
+								{project.stack.map((tech) => (
+									<span class="rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
+										{tech}
+									</span>
+								))}
+							</div>
+						</a>
+					))
+				}
+			</div>
+
+			<!-- Side repos compact strip -->
+			<div
+				class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)]/65 px-4 py-3 text-xs text-[var(--text-muted)]"
+			>
+				<div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+					<span class="font-mono font-semibold text-[var(--text-secondary)]">More repos:</span>
+					{
+						SIDE_PROJECTS.map((item) => (
+							<a
+								href={item.url}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="hover:text-[var(--accent)] hover:underline"
+							>
+								<span class="font-mono font-semibold text-[var(--text)]">{item.name}</span> —{" "}
+								{item.tagline}
+							</a>
+						))
+					}
+				</div>
+				<a
+					href="https://github.com/hanx-777/hanx-777/blob/main/AGENTS.md"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="font-mono font-semibold text-[var(--accent)] hover:underline"
+				>
+					AGENTS.md ↗
+				</a>
+			</div>
+		</section>
+
+		<!-- Section 3: Recent Writing -->
+		<section id="writing" aria-labelledby="writing-heading" class="scroll-mt-24">
+			<div class="mb-6 flex items-end justify-between gap-4">
+				<div>
+					<p class="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent)]">
+						03 · Writing &amp; Notes
+					</p>
+					<h2 id="writing-heading" class="mt-1 font-serif text-2xl font-bold text-[var(--text)] sm:text-3xl">
+						最新技术文章
+					</h2>
+				</div>
+				<a
+					href="/archive/"
+					class="font-mono text-xs font-medium text-[var(--text-muted)] transition hover:text-[var(--accent)]"
+				>
+					按标签与年份归档 ({enrichedPosts.length}) →
+				</a>
+			</div>
+
+			<div class="card-editorial divide-y divide-[var(--border)] overflow-hidden">
+				{
+					enrichedPosts.map(({ post, minutes }) => (
+						<article class="group p-5 transition hover:bg-[var(--surface-subtle)]/60 sm:p-6">
+							<div class="flex flex-col gap-3 sm:flex-row sm:items-baseline sm:justify-between">
+								<div class="min-w-0 flex-1">
+									<div class="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--text-muted)]">
+										<time datetime={post.data.published.toISOString()}>
+											{formatDate(post.data.published)}
+										</time>
+										<span>·</span>
+										{post.data.category && (
+											<a
+												href={`/archive/?category=${encodeURIComponent(post.data.category)}`}
+												class="rounded bg-[var(--accent-soft)] px-2 py-0.5 font-sans text-[11px] font-semibold text-[var(--accent)] hover:underline"
+											>
+												{post.data.category}
+											</a>
+										)}
+										<span>·</span>
+										<span>{minutes} min read</span>
+									</div>
+
+									<h3 class="mt-2 font-serif text-lg font-bold leading-snug text-[var(--text)] transition group-hover:text-[var(--accent)] sm:text-xl">
+										<a href={`/posts/${post.slug}/`} class="block">
+											{post.data.title}
+										</a>
+									</h3>
+
+									{post.data.description && (
+										<p class="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
+											{post.data.description}
+										</p>
+									)}
+
+									{post.data.tags.length > 0 && (
+										<div class="mt-3 flex flex-wrap gap-1.5">
+											{post.data.tags.map((tag) => (
+												<a
+													href={`/archive/?tag=${encodeURIComponent(tag)}`}
+													class="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)] transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+												>
+													#{tag}
+												</a>
+											))}
+										</div>
+									)}
+								</div>
+
+								<a
+									href={`/posts/${post.slug}/`}
+									aria-label={`阅读 ${post.data.title}`}
+									class="hidden shrink-0 font-mono text-xs font-semibold text-[var(--text-muted)] transition group-hover:translate-x-0.5 group-hover:text-[var(--accent)] sm:inline-flex"
+								>
+									Read →
+								</a>
+							</div>
+						</article>
+					))
+				}
+			</div>
+		</section>
+	</div>
+</BaseLayout>

@@ -1,0 +1,379 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+	--bg: #faf7f2;
+	--surface: #fffdf9;
+	--surface-subtle: #f2ece1;
+	--border: #e4dbc9;
+	--border-strong: #d3c7b2;
+	--text: #1f1d1a;
+	--text-secondary: #4e4840;
+	--text-muted: #787064;
+	--accent: #c96442;
+	--accent-hover: #b05232;
+	--accent-soft: rgba(201, 100, 66, 0.11);
+	--ochre: #b8863b;
+	--ochre-soft: rgba(184, 134, 59, 0.13);
+	--dot-color: rgba(184, 170, 148, 0.36);
+}
+
+html.dark {
+	--bg: #151311;
+	--surface: #1e1b18;
+	--surface-subtle: #27231f;
+	--border: #332e29;
+	--border-strong: #463f38;
+	--text: #f4efe6;
+	--text-secondary: #d4ccc0;
+	--text-muted: #9c9386;
+	--accent: #df7b57;
+	--accent-hover: #ec9170;
+	--accent-soft: rgba(223, 123, 87, 0.15);
+	--ochre: #d8a95c;
+	--ochre-soft: rgba(216, 169, 92, 0.16);
+	--dot-color: rgba(120, 110, 96, 0.22);
+}
+
+@layer base {
+	html {
+		background-color: var(--bg);
+		color: var(--text);
+		scroll-behavior: smooth;
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+	}
+
+	body {
+		background-color: var(--bg);
+		color: var(--text);
+		font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+	}
+
+	::selection {
+		background-color: var(--accent-soft);
+		color: var(--text);
+	}
+}
+
+.paper-dots {
+	background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+	background-size: 20px 20px;
+}
+
+.card-editorial {
+	background-color: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: 1rem;
+	transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-editorial-hover:hover {
+	border-color: var(--border-strong);
+	transform: translateY(-2px);
+	box-shadow: 0 10px 28px -14px rgba(31, 29, 26, 0.14);
+}
+
+html.dark .card-editorial-hover:hover {
+	box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.5);
+}
+
+/* Editorial long-form prose */
+.editorial-prose {
+	color: var(--text-secondary);
+	font-size: 1.03rem;
+	line-height: 1.85;
+}
+
+.editorial-prose h1,
+.editorial-prose h2,
+.editorial-prose h3,
+.editorial-prose h4 {
+	font-family: "Newsreader", "Noto Serif SC", Georgia, "Songti SC", serif;
+	color: var(--text);
+	font-weight: 700;
+	letter-spacing: -0.015em;
+	scroll-margin-top: 5.5rem;
+}
+
+.editorial-prose h2 {
+	font-size: 1.55rem;
+	margin-top: 2.5rem;
+	margin-bottom: 1rem;
+	padding-bottom: 0.45rem;
+	border-bottom: 1px solid var(--border);
+}
+
+.editorial-prose h3 {
+	font-size: 1.22rem;
+	margin-top: 1.85rem;
+	margin-bottom: 0.7rem;
+}
+
+.editorial-prose p {
+	margin-top: 1.05rem;
+	margin-bottom: 1.05rem;
+}
+
+.editorial-prose strong {
+	color: var(--text);
+	font-weight: 600;
+}
+
+.editorial-prose a:not(.no-styling):not(.heading-anchor) {
+	color: var(--accent);
+	text-decoration: underline;
+	text-decoration-color: rgba(201, 100, 66, 0.35);
+	text-underline-offset: 4px;
+	font-weight: 500;
+	transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.editorial-prose a:not(.no-styling):not(.heading-anchor):hover {
+	color: var(--accent-hover);
+	text-decoration-color: var(--accent);
+}
+
+.editorial-prose .heading-anchor {
+	margin-left: 0.4rem;
+	color: var(--text-muted);
+	text-decoration: none;
+	opacity: 0;
+	transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+.editorial-prose h1:hover .heading-anchor,
+.editorial-prose h2:hover .heading-anchor,
+.editorial-prose h3:hover .heading-anchor,
+.editorial-prose h4:hover .heading-anchor {
+	opacity: 1;
+}
+
+.editorial-prose .heading-anchor:hover {
+	color: var(--accent);
+}
+
+.editorial-prose ul,
+.editorial-prose ol {
+	margin: 1rem 0;
+	padding-left: 1.4rem;
+}
+
+.editorial-prose li {
+	margin: 0.45rem 0;
+}
+
+.editorial-prose ul li::marker {
+	color: var(--accent);
+}
+
+.editorial-prose ol li::marker {
+	color: var(--text-muted);
+	font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+	font-size: 0.9em;
+}
+
+.editorial-prose :not(pre) > code {
+	background-color: var(--surface-subtle);
+	color: var(--accent);
+	border: 1px solid var(--border);
+	border-radius: 0.35rem;
+	padding: 0.12rem 0.38rem;
+	font-size: 0.87em;
+	font-family: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-weight: 500;
+}
+
+.editorial-prose :not(pre) > code::before,
+.editorial-prose :not(pre) > code::after {
+	content: none;
+}
+
+.editorial-prose blockquote {
+	border-left: 3px solid var(--accent);
+	background-color: var(--surface-subtle);
+	padding: 0.85rem 1.15rem;
+	border-radius: 0 0.65rem 0.65rem 0;
+	margin: 1.4rem 0;
+	color: var(--text-secondary);
+	font-style: normal;
+}
+
+.editorial-prose blockquote p:first-child {
+	margin-top: 0;
+}
+
+.editorial-prose blockquote p:last-child {
+	margin-bottom: 0;
+}
+
+.editorial-prose hr {
+	border: 0;
+	border-top: 1px solid var(--border);
+	margin: 2.2rem 0;
+}
+
+/* Tables */
+.editorial-prose table {
+	width: 100%;
+	border-collapse: collapse;
+	margin: 1.5rem 0;
+	font-size: 0.92rem;
+	display: block;
+	overflow-x: auto;
+}
+
+.editorial-prose thead th {
+	background-color: var(--surface-subtle);
+	color: var(--text);
+	font-weight: 600;
+	text-align: left;
+	padding: 0.65rem 0.9rem;
+	border-bottom: 1.5px solid var(--border-strong);
+	white-space: nowrap;
+}
+
+.editorial-prose tbody td {
+	padding: 0.65rem 0.9rem;
+	border-bottom: 1px solid var(--border);
+	vertical-align: top;
+}
+
+.editorial-prose tbody tr:hover {
+	background-color: var(--surface-subtle);
+}
+
+/* KaTeX math blocks */
+.editorial-prose .katex-display {
+	overflow-x: auto;
+	overflow-y: hidden;
+	padding: 0.9rem 1.1rem;
+	margin: 1.4rem 0;
+	background-color: var(--surface-subtle);
+	border: 1px solid var(--border);
+	border-radius: 0.75rem;
+}
+
+/* Expressive code spacing */
+.editorial-prose .expressive-code {
+	margin: 1.4rem 0;
+}
+
+/* Admonitions */
+.editorial-prose blockquote.admonition {
+	border-left-width: 4px;
+	padding: 0.9rem 1.2rem;
+}
+
+.editorial-prose blockquote.admonition .bdm-title {
+	display: block;
+	font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+	font-size: 0.78rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--accent);
+	margin-bottom: 0.4rem;
+}
+
+/* Custom GitHub repo cards inside Markdown (::github{repo="owner/repo"}) */
+.editorial-prose a.card-github {
+	display: block;
+	background-color: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: 0.85rem;
+	padding: 1rem 1.2rem;
+	margin: 1.25rem 0;
+	text-decoration: none;
+	color: var(--text);
+	transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.editorial-prose a.card-github:hover {
+	border-color: var(--accent);
+	transform: translateY(-1px);
+}
+
+.editorial-prose .gc-titlebar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 0.45rem;
+}
+
+.editorial-prose .gc-titlebar-left {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+	font-size: 0.92rem;
+}
+
+.editorial-prose .gc-owner {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+	color: var(--text-muted);
+}
+
+.editorial-prose .gc-avatar {
+	width: 1.35rem;
+	height: 1.35rem;
+	border-radius: 9999px;
+	background-color: var(--surface-subtle);
+	background-size: cover;
+	background-position: center;
+}
+
+.editorial-prose .gc-divider {
+	color: var(--text-muted);
+}
+
+.editorial-prose .gc-repo {
+	font-weight: 700;
+	color: var(--text);
+}
+
+.editorial-prose .gc-description {
+	font-size: 0.9rem;
+	color: var(--text-secondary);
+	margin-bottom: 0.65rem;
+	line-height: 1.55;
+}
+
+.editorial-prose .gc-infobar {
+	display: flex;
+	align-items: center;
+	gap: 1.1rem;
+	font-family: "JetBrains Mono Variable", ui-monospace, monospace;
+	font-size: 0.78rem;
+	color: var(--text-muted);
+}
+
+.editorial-prose .gc-stars::before {
+	content: "★ ";
+	color: var(--ochre);
+}
+
+.editorial-prose .gc-forks::before {
+	content: "⑂ ";
+}
+
+.editorial-prose .gc-language {
+	margin-left: auto;
+	color: var(--accent);
+	font-weight: 600;
+}
+
+/* Reading progress bar */
+#reading-progress {
+	position: fixed;
+	top: 0;
+	left: 0;
+	height: 2.5px;
+	width: 0%;
+	background: linear-gradient(90deg, var(--accent), var(--ochre));
+	z-index: 60;
+	transition: width 0.08s linear;
+}

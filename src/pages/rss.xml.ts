@@ -1,42 +1,41 @@
 import rss from "@astrojs/rss";
-import { getSortedPosts } from "@utils/content-utils";
-import { url } from "@utils/url-utils";
 import type { APIContext } from "astro";
 import MarkdownIt from "markdown-it";
 import sanitizeHtml from "sanitize-html";
-import { siteConfig } from "@/config";
+import { SITE } from "@/data/site";
+import { getPublishedPosts } from "@/utils/posts";
 
 const parser = new MarkdownIt();
 
 function stripInvalidXmlChars(str: string): string {
 	return str.replace(
-		// biome-ignore lint/suspicious/noControlCharactersInRegex: https://www.w3.org/TR/xml/#charsets
+		// biome-ignore lint/suspicious/noControlCharactersInRegex: XML 1.0 valid char filter
 		/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F\uFDD0-\uFDEF\uFFFE\uFFFF]/g,
 		"",
 	);
 }
 
 export async function GET(context: APIContext) {
-	const blog = await getSortedPosts();
+	const posts = await getPublishedPosts();
 
 	return rss({
-		title: siteConfig.title,
-		description: siteConfig.subtitle || "No description",
-		site: context.site ?? "https://hanx-777.github.io",
-		items: blog.map((post) => {
+		title: SITE.siteName,
+		description: SITE.subtitle,
+		site: context.site ?? SITE.url,
+		items: posts.map((post) => {
 			const content =
 				typeof post.body === "string" ? post.body : String(post.body || "");
-			const cleanedContent = stripInvalidXmlChars(content);
+			const cleaned = stripInvalidXmlChars(content);
 			return {
 				title: post.data.title,
 				pubDate: post.data.published,
 				description: post.data.description || "",
-				link: url(`/posts/${post.slug}/`),
-				content: sanitizeHtml(parser.render(cleanedContent), {
+				link: `/posts/${post.slug}/`,
+				content: sanitizeHtml(parser.render(cleaned), {
 					allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img"]),
 				}),
 			};
 		}),
-		customData: `<language>${siteConfig.lang}</language>`,
+		customData: "<language>zh-CN</language>",
 	});
 }

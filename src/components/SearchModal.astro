@@ -1,0 +1,131 @@
+---
+import { Icon } from "astro-icon/components";
+---
+
+<div
+	id="search-modal"
+	class="fixed inset-0 z-50 hidden items-start justify-center bg-black/45 px-4 pt-20 backdrop-blur-sm"
+	role="dialog"
+	aria-modal="true"
+	aria-label="站内搜索"
+>
+	<div
+		id="search-panel"
+		class="w-full max-w-xl overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] shadow-2xl"
+	>
+		<div class="flex items-center gap-3 border-b border-[var(--border)] px-4 py-3.5">
+			<Icon name="material-symbols:search-rounded" class="h-5 w-5 text-[var(--accent)]" />
+			<input
+				id="search-input"
+				type="text"
+				placeholder="搜索论文、开源 PR、技术文章…"
+				autocomplete="off"
+				class="w-full bg-transparent text-sm text-[var(--text)] placeholder-[var(--text-muted)] focus:outline-none"
+			/>
+			<button
+				type="button"
+				id="close-search-btn"
+				class="rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)] hover:text-[var(--text)]"
+			>
+				ESC
+			</button>
+		</div>
+
+		<div id="search-results" class="max-h-[60vh] overflow-y-auto p-3 text-sm">
+			<p class="px-3 py-6 text-center text-xs text-[var(--text-muted)]">
+				输入关键词实时搜索（如 <code class="font-mono text-[var(--accent)]">CovRA</code>、<code class="font-mono text-[var(--accent)]">Docling</code>、<code class="font-mono text-[var(--accent)]">Pyodide</code>、<code class="font-mono text-[var(--accent)]">Shadow DOM</code>）
+			</p>
+		</div>
+	</div>
+</div>
+
+<script is:inline>
+	(() => {
+		const modal = document.getElementById("search-modal");
+		const input = document.getElementById("search-input");
+		const resultsEl = document.getElementById("search-results");
+		const openBtn = document.getElementById("open-search-btn");
+		const closeBtn = document.getElementById("close-search-btn");
+		if (!modal || !input || !resultsEl) return;
+
+		let pagefindLoaded = false;
+		let pagefindFailed = false;
+		let timer = null;
+
+		async function ensurePagefind() {
+			if (pagefindLoaded || pagefindFailed) return;
+			try {
+				const pfPath = "/pagefind/pagefind.js";
+				const mod = await import(/* @vite-ignore */ pfPath);
+				if (mod.init) await mod.init();
+				window.pagefind = mod;
+				pagefindLoaded = true;
+			} catch {
+				pagefindFailed = true;
+			}
+		}
+
+		function openModal() {
+			modal.classList.remove("hidden");
+			modal.classList.add("flex");
+			input.focus();
+			ensurePagefind();
+		}
+
+		function closeModal() {
+			modal.classList.add("hidden");
+			modal.classList.remove("flex");
+		}
+
+		openBtn?.addEventListener("click", openModal);
+		closeBtn?.addEventListener("click", closeModal);
+		modal.addEventListener("click", (e) => {
+			if (e.target === modal) closeModal();
+		});
+
+		document.addEventListener("keydown", (e) => {
+			if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+				e.preventDefault();
+				if (modal.classList.contains("hidden")) openModal();
+				else closeModal();
+			} else if (e.key === "Escape" && !modal.classList.contains("hidden")) {
+				closeModal();
+			}
+		});
+
+		input.addEventListener("input", () => {
+			const query = input.value.trim();
+			if (timer) clearTimeout(timer);
+			if (!query) {
+				resultsEl.innerHTML =
+					'<p class="px-3 py-6 text-center text-xs text-[var(--text-muted)]">输入关键词实时搜索（如 CovRA、Docling、Pyodide、Shadow DOM）</p>';
+				return;
+			}
+
+			timer = setTimeout(async () => {
+				await ensurePagefind();
+				if (!window.pagefind) {
+					resultsEl.innerHTML =
+						'<p class="px-3 py-6 text-center text-xs text-[var(--text-muted)]">本地开发模式未加载 Pagefind 索引，生产构建（pnpm build）后即可使用全文搜索。</p>';
+					return;
+				}
+				const search = await window.pagefind.search(query);
+				const items = await Promise.all(search.results.slice(0, 8).map((r) => r.data()));
+				if (items.length === 0) {
+					resultsEl.innerHTML =
+						'<p class="px-3 py-6 text-center text-xs text-[var(--text-muted)]">未找到相关结果</p>';
+					return;
+				}
+				resultsEl.innerHTML = items
+					.map(
+						(item) => `
+						<a href="${item.url}" class="block rounded-xl p-3 transition hover:bg-[var(--surface-subtle)]">
+							<div class="font-serif text-sm font-semibold text-[var(--text)]">${item.meta?.title || item.url}</div>
+							<div class="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--text-muted)]">${item.excerpt || ""}</div>
+						</a>`,
+					)
+					.join("");
+			}, 140);
+		});
+	})();
+</script>
