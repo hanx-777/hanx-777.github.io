@@ -9,7 +9,7 @@ import { LinkPreset } from "./types/config";
 
 export const siteConfig: SiteConfig = {
 	title: "hanx-777 · Notes",
-	subtitle: "Verifiable AI Agents, EdTech & Browser Engineering",
+	subtitle: "AI Research (ICLR 2027), Open Source & Verifiable Agents",
 	lang: "zh_CN",
 	themeColor: {
 		hue: 34,
@@ -36,6 +36,10 @@ export const navBarConfig: NavBarConfig = {
 	links: [
 		LinkPreset.Home,
 		LinkPreset.Archive,
+		{
+			name: "论文与开源",
+			url: "/research/",
+		},
 		LinkPreset.About,
 		{
 			name: "GitHub",
@@ -48,12 +52,17 @@ export const navBarConfig: NavBarConfig = {
 export const profileConfig: ProfileConfig = {
 	avatar: "assets/images/avatar.png",
 	name: "lxw (@hanx-777)",
-	bio: "AI Agent & Full-Stack Builder · 关注可验证教育智能体与浏览器效率工具",
+	bio: "ICLR 2027 (CovRA) · docling Contributor · AI Agent & Full-Stack Builder",
 	links: [
 		{
 			name: "GitHub",
 			icon: "fa6-brands:github",
 			url: "https://github.com/hanx-777",
+		},
+		{
+			name: "OpenReview",
+			icon: "fa6-solid:graduation-cap",
+			url: "https://openreview.net/forum?id=Cmoq84uVjS",
 		},
 		{
 			name: "RSS",
